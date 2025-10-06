@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Marks List</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #1a1a2e;
+      color: #e0e0e0;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #9b5de5;
+      text-align: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background-color: #16213e;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      margin: 0 auto;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+      justify-content: center;
+    }
+
+    .form-row label {
+      flex: 1 1 100px;
+      font-weight: bold;
+      color: #c3c3e8;
+      text-align: right;
+    }
+
+    .form-row input {
+      flex: 2 1 150px;
+      padding: 8px;
+      border: 1px solid #444;
+      border-radius: 4px;
+      background-color: #0f3460;
+      color: #e0e0e0;
+    }
+
+    button {
+      background-color: #9b5de5;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: block;
+      margin: 0 auto;
+    }
+
+    button:hover {
+      background-color: #4504f8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background-color: #16213e;
+      text-align: center;
+    }
+
+    table th,
+    table td {
+      border: 1px solid #333;
+      padding: 8px;
+    }
+
+    table th {
+      background-color: #341f97;
+      color: #f0f0f0;
+    }
+
+    table tr:nth-child(even) {
+      background-color: #0f3460;
+    }
+
+    table tr:nth-child(odd) {
+      background-color: #16213e;
+    }
+
+    .grade-pass {
+      color: #4cd137;
+      font-weight: bold;
+    }
+
+    .grade-fail {
+      color: #e84118;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Student Marks Calculation</h1>
+
+  <div class="container">
+    <div class="form-row">
+      <label for="name">Student Name:</label>
+      <input type="text" id="name" />
+    </div>
+
+    <div class="form-row">
+      <label for="m1">Mark 1:</label>
+      <input type="number" id="m1" min="0" max="100" />
+      <label for="m2">Mark 2:</label>
+      <input type="number" id="m2" min="0" max="100" />
+      <label for="m3">Mark 3:</label>
+      <input type="number" id="m3" min="0" max="100" />
+    </div>
+
+    <div class="form-row">
+      <label for="m4">Mark 4:</label>
+      <input type="number" id="m4" min="0" max="100" />
+      <label for="m5">Mark 5:</label>
+      <input type="number" id="m5" min="0" max="100" />
+    </div>
+
+    <button id="addBtn">Add Student</button>
+
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Total</th>
+          <th>Average</th>
+          <th>Result</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Student rows will be added here -->
+      </tbody>
+    </table>
+  </div>
+
+<script>
+  const nameInput = document.getElementById('name');
+
+  // Allow only letters and space in student name
+  nameInput.addEventListener('input', function () {
+    this.value = this.value.replace(/[^a-zA-Z\s]/g, '');
+  });
+
+  document.getElementById('addBtn').addEventListener('click', function () {
+    const name = nameInput.value.trim();
+
+    // Get all marks
+    const marks = [
+      parseFloat(document.getElementById('m1').value),
+      parseFloat(document.getElementById('m2').value),
+      parseFloat(document.getElementById('m3').value),
+      parseFloat(document.getElementById('m4').value),
+      parseFloat(document.getElementById('m5').value)
+    ];
+
+    // Validate name
+    if (!name) {
+      alert('Please enter a valid student name (letters only).');
+      return;
+    }
+
+    // Validate marks (should be between 0 and 100)
+    for (let i = 0; i < marks.length; i++) {
+      if (isNaN(marks[i]) || marks[i] < 0 || marks[i] > 100) {
+        alert(`Please enter a valid mark (0 to 100) for Mark ${i + 1}.`);
+        return;
+      }
+    }
+
+    // Check if the name already exists (case insensitive)
+    const existingRows = document.querySelectorAll('#resultsTable tbody tr');
+    for (let row of existingRows) {
+      const existingName = row.cells[0].textContent.trim().toLowerCase();
+      if (existingName === name.toLowerCase()) {
+        alert('This student name already exists. Please enter a new name.');
+        return;
+      }
+    }
+
+    // Calculate total and average
+    const total = marks.reduce((sum, val) => sum + val, 0);
+    const avg = total / marks.length;
+
+    // Pass/Fail based on average
+    const result = avg >= 35 ? 'Pass' : 'Fail';
+
+    // Determine grade
+    let grade = '';
+    if (avg >= 85) grade = 'A';
+    else if (avg >= 70) grade = 'B';
+    else if (avg >= 55) grade = 'C';
+    else if (avg >= 40) grade = 'D';
+    else grade = 'F';
+
+    // Add to table
+    const tbody = document.getElementById('resultsTable').querySelector('tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${name}</td>
+      <td>${total.toFixed(2)}</td>
+      <td>${avg.toFixed(2)}</td>
+      <td class="${result === 'Pass' ? 'grade-pass' : 'grade-fail'}">${result}</td>
+      <td>${grade}</td>
+    `;
+    tbody.appendChild(tr);
+
+    // Clear inputs
+    nameInput.value = '';
+    ['m1', 'm2', 'm3', 'm4', 'm5'].forEach((id) => {
+      document.getElementById(id).value = '';
+    });
+  });
+</script>
+
+</body>
+</html>
